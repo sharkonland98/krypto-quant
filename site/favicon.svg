@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<defs>
+  <linearGradient id="iTL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#93ffca"/><stop offset="1" stop-color="#36d987"/></linearGradient>
+  <linearGradient id="iTR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcffec"/><stop offset="1" stop-color="#6cf3ae"/></linearGradient>
+  <linearGradient id="iL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24bd76"/><stop offset="1" stop-color="#0f7a45"/></linearGradient>
+  <linearGradient id="iR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17a061"/><stop offset="1" stop-color="#0a5c34"/></linearGradient>
+  <linearGradient id="iB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e6e3e"/><stop offset="1" stop-color="#053a21"/></linearGradient></defs>
+<rect width="1000" height="1000" rx="220" fill="#06120d"/>
+<g transform="translate(500 520)" fill="none" stroke="#2a9c66" stroke-width="54" stroke-linecap="round">
+  <path transform="rotate(-28)" d="M-430 0 A430 140 0 0 1 430 0"/><path transform="rotate(28)" d="M-430 0 A430 140 0 0 1 430 0"/>
+</g>
+<g transform="translate(279 160) scale(17 22.5)">
+  <polygon points="13,0 0,9 13,12" fill="url(#iTL)"/><polygon points="13,0 26,9 13,12" fill="url(#iTR)"/>
+  <polygon points="0,9 13,12 5,30" fill="url(#iL)"/><polygon points="26,9 21,30 13,12" fill="url(#iR)"/>
+  <polygon points="13,12 21,30 5,30" fill="url(#iB)"/>
+</g>
+<g transform="translate(500 520)" fill="none" stroke="#a8ffd2" stroke-width="54" stroke-linecap="round">
+  <path transform="rotate(-28)" d="M430 0 A430 140 0 0 1 -430 0"/><path transform="rotate(28)" d="M430 0 A430 140 0 0 1 -430 0"/>
+</g>
+<g transform="translate(500 520)" fill="#effff6">
+  <circle transform="rotate(-28)" cx="-133" cy="133" r="58"/><circle transform="rotate(28)" cx="304" cy="100" r="50"/>
+</g>
+</svg>
