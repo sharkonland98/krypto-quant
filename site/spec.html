@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault format spec · Krypto Quant</title>
+<meta name="description" content="The exact byte format of Krypto Quant vault keys, encrypted messages and signatures, with algorithms and known limits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#06120d;--bg2:#0b1c15;--bg3:#040d09;--line:#1e3a2c;--ink:#e6f3ec;--mute:#a3bdb0;--kr:#46f29a;--disp:"Unbounded","Arial Black",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "IBM Plex Sans",system-ui,sans-serif}
+a{color:var(--kr)}
+a:focus-visible{outline:2px solid var(--kr);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+nav .brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:17px;color:var(--ink);text-decoration:none;margin-right:auto}
+nav .back{color:var(--mute);text-decoration:none;font-weight:500;padding:10px 0}
+nav .back:hover{color:var(--kr)}
+main{max-width:820px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+h1,h2{font-family:var(--disp);letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,48px);font-weight:700}
+h2{font-size:21px;font-weight:500;margin:40px 0 10px;color:var(--kr)}
+p,ul{margin:0 0 14px}
+ul{padding-left:1.2em}
+li{margin-bottom:6px}
+.updated{color:var(--mute);margin-top:10px}
+code{font:14px/1.5 var(--mono);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+pre{font:14px/1.6 var(--mono);background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:0 0 14px}
+.tbl{overflow-x:auto;margin:0 0 14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+td:first-child{font-family:var(--mono);font-size:14px;white-space:nowrap}
+td.n{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:15px;padding:24px max(5vw,16px);text-align:center}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <a class="brand" href="/"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M13 0 26 9 21 30H5L0 9z" fill="#1aa865"/><path d="M13 0 26 9 13 12z" fill="#7dffbd"/><path d="M13 0 0 9l13 3z" fill="#46f29a"/><path d="M13 12 21 30H5z" fill="#0f6b3d"/></svg>Krypto Quant</a>
+  <a class="back" href="/#vault">← Back to the vault</a>
+</nav>
+
+<main>
+  <h1>Vault format spec</h1>
+  <p class="updated">Format version 1 · Last updated 4 December 2026</p>
+  <p>This page describes every byte the vault produces, so anyone can check our work or write a compatible tool. The vault is experimental and hasn't been independently audited.</p>
+
+  <h2>Algorithms</h2>
+  <div class="tbl"><table>
+    <tr><th>Purpose</th><th>Algorithm</th></tr>
+    <tr><td>Key exchange</td><td>X-Wing hybrid KEM: ML-KEM-768 (FIPS 203) combined with X25519, as in the IETF draft <a href="https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/">draft-connolly-cfrg-xwing-kem</a>. Secure if either component holds.</td></tr>
+    <tr><td>Signatures</td><td>ML-DSA-65 (FIPS 204), pure mode, empty context string.</td></tr>
+    <tr><td>Key derivation</td><td>HKDF-SHA-256 (RFC 5869).</td></tr>
+    <tr><td>Encryption</td><td>AES-256-GCM with a random 96-bit nonce and 128-bit tag (the browser's WebCrypto).</td></tr>
+    <tr><td>Hashes</td><td>SHA-256 for fingerprints and the secret-key checksum.</td></tr>
+  </table></div>
+  <p>Implementations: <code>ml_kem768_x25519</code> and <code>ml_dsa65</code> from <a href="https://github.com/paulmillr/noble-post-quantum">@noble/post-quantum</a> 0.7, and HKDF and SHA-256 from @noble/hashes.</p>
+
+  <h2>Armor</h2>
+  <p>Every object is shared as text: standard Base64 with padding, wrapped at 64 characters, between marker lines.</p>
+<pre>-----BEGIN KRYPTO QUANT &lt;LABEL&gt;-----
+&lt;base64, 64 characters per line&gt;
+-----END KRYPTO QUANT &lt;LABEL&gt;-----</pre>
+  <p>The label is <code>PUBLIC KEY</code>, <code>MESSAGE</code> or <code>SIGNATURE</code>. Readers ignore whitespace inside the Base64.</p>
+
+  <h2>Header</h2>
+  <p>Every decoded object starts with the same 4 bytes:</p>
+  <div class="tbl"><table>
+    <tr><th>Offset</th><th>Bytes</th><th>Value</th></tr>
+    <tr><td>0</td><td class="n">2</td><td><code>4B 51</code> ("KQ")</td></tr>
+    <tr><td>2</td><td class="n">1</td><td>Format version: <code>01</code></td></tr>
+    <tr><td>3</td><td class="n">1</td><td>Type: <code>50</code> public key ("P"), <code>4D</code> message ("M"), <code>53</code> signature ("S")</td></tr>
+  </table></div>
+
+  <h2>Public key (3,172 bytes)</h2>
+  <div class="tbl"><table>
+    <tr><th>Field</th><th>Bytes</th><th>Contents</th></tr>
+    <tr><td>header</td><td class="n">4</td><td>Type <code>50</code></td></tr>
+    <tr><td>kem_pk</td><td class="n">1,216</td><td>X-Wing public key (ML-KEM-768 key, then X25519 key)</td></tr>
+    <tr><td>dsa_pk</td><td class="n">1,952</td><td>ML-DSA-65 public key</td></tr>
+  </table></div>
+  <p><b>Fingerprint:</b> the first 10 bytes of SHA-256 over all 3,172 bytes above (header included), shown as 20 uppercase hex digits in groups of 4.</p>
+
+  <h2>Secret key (102 characters)</h2>
+<pre>"kq-secret-" || base64url_nopad( 01 || kem_seed || dsa_seed || checksum )</pre>
+  <ul>
+    <li><code>kem_seed</code>: 32 random bytes. X-Wing key generation expands it with SHAKE-256, as the X-Wing draft specifies.</li>
+    <li><code>dsa_seed</code>: 32 random bytes, the seed ξ for ML-DSA-65 key generation (FIPS 204).</li>
+    <li><code>checksum</code>: the first 4 bytes of SHA-256 over <code>01 || kem_seed || dsa_seed</code>. It catches typos and is not a security feature.</li>
+  </ul>
+  <p>Seeds come from the browser's cryptographic random generator. The same secret key always gives the same public key.</p>
+
+  <h2>Encrypted message (1,152 bytes + message length)</h2>
+  <div class="tbl"><table>
+    <tr><th>Field</th><th>Bytes</th><th>Contents</th></tr>
+    <tr><td>header</td><td class="n">4</td><td>Type <code>4D</code></td></tr>
+    <tr><td>kem_ct</td><td class="n">1,120</td><td>X-Wing ciphertext, encapsulated to the recipient's <code>kem_pk</code></td></tr>
+    <tr><td>nonce</td><td class="n">12</td><td>Random AES-GCM nonce</td></tr>
+    <tr><td>ct</td><td class="n">n + 16</td><td>AES-256-GCM ciphertext of the UTF-8 message, with its 16-byte tag</td></tr>
+  </table></div>
+<pre>ss  = X-Wing.Encapsulate(kem_pk)                       // 32-byte shared secret
+key = HKDF-SHA-256(ikm = ss, salt = header,
+                   info = "KryptoQuant/v1/aes-256-gcm", length = 32)
+ct  = AES-256-GCM(key, nonce, plaintext, aad = header || kem_ct)</pre>
+  <p>Decryption reverses this. Any change to the header, the KEM ciphertext, the nonce or the ciphertext makes the tag check fail, and nothing is returned.</p>
+
+  <h2>Signature (3,323 bytes)</h2>
+  <div class="tbl"><table>
+    <tr><th>Field</th><th>Bytes</th><th>Contents</th></tr>
+    <tr><td>header</td><td class="n">4</td><td>Type <code>53</code></td></tr>
+    <tr><td>signer</td><td class="n">10</td><td>Signer's fingerprint (raw bytes)</td></tr>
+    <tr><td>sig</td><td class="n">3,309</td><td>ML-DSA-65 signature over the UTF-8 message bytes</td></tr>
+  </table></div>
+  <p>Verification first checks that <code>signer</code> matches the fingerprint of the public key supplied, then runs ML-DSA-65 verification with that key's <code>dsa_pk</code>.</p>
+
+  <h2>Known limits</h2>
+  <ul>
+    <li><b>Encryption is anonymous.</b> Anyone with your public key can encrypt to you, and a message doesn't prove who sent it. To prove that, the sender signs the message separately.</li>
+    <li><b>Signatures aren't tied to a recipient.</b> A signed message can be passed on to someone else and still verify. Write the recipient's name into the message if that matters.</li>
+    <li><b>Message length isn't hidden.</b> There's no padding: the ciphertext is exactly 1,152 bytes longer than the message.</li>
+    <li><b>Fingerprints are 80 bits.</b> That's ample for checking a key you were given against one you expect, but don't use fingerprints as unique IDs that an attacker could try to collide.</li>
+    <li><b>Trust in the delivered code.</b> The vault runs code this website sends to your browser each visit. If the site were compromised, the code could be too. For high-stakes use, prefer software you install and verify.</li>
+    <li><b>Not audited.</b> The underlying libraries are open source and widely used, but this format and its use of them haven't had an independent review yet.</li>
+  </ul>
+
+  <h2>Versioning</h2>
+  <p>The version byte will change with any incompatible change. This version rejects objects with any other version byte.</p>
+</main>
+
+<footer>Krypto Quant · <a href="/">Home</a> · <a href="/privacy">Privacy</a></footer>
+
+</body>
+</html>

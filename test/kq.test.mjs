@@ -48,7 +48,9 @@ test("sign -> verify, tamper and wrong key detected", () => {
 
 test("wallet analysis", () => {
   const cases = [
-    ["1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "Bitcoin", "depends", /P2PKH/],
+    ["1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2", "Bitcoin", "depends", /P2PKH/],
+    // Genesis address: key public since 2009 through a pay-to-public-key output.
+    ["1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "Bitcoin", "exposed", /P2PKH/],
     ["3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy", "Bitcoin", "depends", /P2SH/],
     ["bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4", "Bitcoin", "depends", /P2WPKH/],
     ["bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3", "Bitcoin", "depends", /P2WSH/],
@@ -77,6 +79,66 @@ test("wallet analysis", () => {
     try { ed25519.Point.fromBytes(b); } catch { off = b; }
   }
   assert.equal(KQ.analyzeAddress(base58.encode(off)).exposure, "safe");
+});
+
+test("server CSP allows every live-lookup host and forbids inline scripts", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const server = await readFile(new URL("../server.mjs", import.meta.url), "utf8");
+  for (const h of KQ.liveHosts) assert.ok(server.includes(`"${h}"`), `CSP is missing ${h}`);
+  assert.ok(server.includes(`"script-src 'self'"`));
+  const html = await readFile(new URL("../site/index.html", import.meta.url), "utf8");
+  assert.equal((html.match(/<script>/g) || []).length, 0, "index.html has an inline script");
+});
+
+// Rebuilds every object from the published spec (site/spec.html) alone, so the spec can't drift.
+test("vault bytes match the published spec", async () => {
+  const { ml_kem768_x25519: xwing } = await import("@noble/post-quantum/hybrid.js");
+  const { ml_dsa65 } = await import("@noble/post-quantum/ml-dsa.js");
+  const { sha256 } = await import("@noble/hashes/sha2.js");
+  const { hkdf } = await import("@noble/hashes/hkdf.js");
+  const { base64, base64urlnopad } = await import("@scure/base");
+  const enc = (s) => new TextEncoder().encode(s);
+  const unarmor = (label, text) => {
+    const lines = text.trim().split("\n");
+    assert.equal(lines[0], `-----BEGIN KRYPTO QUANT ${label}-----`);
+    assert.equal(lines.at(-1), `-----END KRYPTO QUANT ${label}-----`);
+    for (const l of lines.slice(1, -2)) assert.equal(l.length, 64);
+    return base64.decode(lines.slice(1, -1).join(""));
+  };
+  const id = KQ.createIdentity();
+
+  // Secret key: "kq-secret-" || base64url(01 || kem_seed || dsa_seed || sha256(...)[0:4])
+  assert.equal(id.secret.length, 102);
+  const raw = base64urlnopad.decode(id.secret.slice(10));
+  assert.equal(raw[0], 1);
+  assert.deepEqual(raw.slice(65), sha256(raw.slice(0, 65)).slice(0, 4));
+  const kem = xwing.keygen(raw.slice(1, 33)), dsa = ml_dsa65.keygen(raw.slice(33, 65));
+
+  // Public key: header(50) || X-Wing pk (1216) || ML-DSA-65 pk (1952) = 3172; fingerprint = sha256[0:10]
+  const pk = unarmor("PUBLIC KEY", id.publicKey);
+  assert.equal(pk.length, 3172);
+  assert.deepEqual([...pk.slice(0, 4)], [0x4b, 0x51, 1, 0x50]);
+  assert.deepEqual(pk.slice(4, 1220), kem.publicKey);
+  assert.deepEqual(pk.slice(1220), dsa.publicKey);
+  assert.equal(id.fingerprint, Buffer.from(sha256(pk).slice(0, 10)).toString("hex").toUpperCase().match(/.{4}/g).join(" "));
+
+  // Message: header(4D) || kem_ct (1120) || nonce (12) || AES-GCM(ct || tag); decrypt independently
+  const msg = "spec check ✓";
+  const m = unarmor("MESSAGE", (await KQ.encrypt(id.publicKey, msg)).armored);
+  assert.equal(m.length, 1152 + enc(msg).length);
+  assert.deepEqual([...m.slice(0, 4)], [0x4b, 0x51, 1, 0x4d]);
+  const h = m.slice(0, 4), ct = m.slice(4, 1124), nonce = m.slice(1124, 1136);
+  const key = hkdf(sha256, xwing.decapsulate(ct, kem.secretKey), h, enc("KryptoQuant/v1/aes-256-gcm"), 32);
+  const k = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce, additionalData: m.slice(0, 1124) }, k, m.slice(1136));
+  assert.equal(new TextDecoder().decode(pt), msg);
+
+  // Signature: header(53) || signer fingerprint (10) || ML-DSA-65 sig (3309), pure, empty context
+  const s = unarmor("SIGNATURE", KQ.sign(id, msg));
+  assert.equal(s.length, 3323);
+  assert.deepEqual([...s.slice(0, 4)], [0x4b, 0x51, 1, 0x53]);
+  assert.deepEqual(s.slice(4, 14), sha256(pk).slice(0, 10));
+  assert.ok(ml_dsa65.verify(s.slice(14), enc(msg), dsa.publicKey));
 });
 
 test("sizes", () => {

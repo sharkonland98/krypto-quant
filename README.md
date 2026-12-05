@@ -27,7 +27,9 @@ npm start       # http://localhost:8787
 | Path | What it is |
 |------|------------|
 | `src/kq.js` | Crypto and wallet-analysis library (bundled to `site/kq.js`) |
-| `site/index.html` | The website |
+| `site/index.html`, `site/app.js` | The website and its page logic (no inline scripts, so the CSP can forbid them) |
+| `site/spec.html` | Vault byte-format spec at `/spec`; a test rebuilds every object from it |
+| `site/privacy.html` | Privacy policy at `/privacy` |
 | `server.mjs` | Static server + `/api/scan` scanner, with SSRF guard, rate limit and cache |
 | `test/` | Node tests |
 

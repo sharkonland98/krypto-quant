@@ -98,8 +98,8 @@ async function scan(input) {
   const cert = describeCert(base.raw || pq.raw);
 
   let grade, verdict;
-  if (pq.ok) { grade = "A"; verdict = "Quantum-safe key exchange. Traffic recorded today can't be decrypted later by a quantum computer."; }
-  else if (base.protocol === "TLSv1.3") { grade = "C"; verdict = "Modern TLS, but classical key exchange only. Anyone recording this traffic now could decrypt it once quantum computers are strong enough."; }
+  if (pq.ok) { grade = "A"; verdict = "Quantum-safe key exchange. Traffic recorded today stays protected even against a future quantum computer."; }
+  else if (base.protocol === "TLSv1.3") { grade = "C"; verdict = "Modern TLS, but classical key exchange only. Anyone recording this traffic now could decrypt it if a large enough quantum computer is built."; }
   else { grade = "D"; verdict = `Only ${base.protocol || "old TLS"}: post-quantum key exchange is impossible until the server supports TLS 1.3.`; }
 
   const findings = [];
@@ -159,15 +159,24 @@ const clientIp = (req) => clientIpInfo(req).ip;
 // ---------- static files ----------
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".json": "application/json", ".txt": "text/plain; charset=utf-8" };
+// Scripts only from this site: no inline scripts, so injected markup can't run code.
+// connect-src lists the public blockchain APIs the wallet check calls (kq.js liveHosts).
+const LIVE_HOSTS = [
+  "https://mempool.space", "https://solana-rpc.publicnode.com", "https://ethereum-rpc.publicnode.com",
+  "https://base-rpc.publicnode.com", "https://arbitrum-one-rpc.publicnode.com", "https://optimism-rpc.publicnode.com",
+  "https://bsc-rpc.publicnode.com",
+];
 const CSP = [
-  "default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src https://fonts.gstatic.com", "img-src 'self' data:",
-  "connect-src 'self' https://mempool.space https://ethereum-rpc.publicnode.com https://solana-rpc.publicnode.com",
-  "frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'",
+  "connect-src 'self' " + LIVE_HOSTS.join(" "),
+  "frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'",
 ].join("; ");
 
 const SECURITY = {
   "content-security-policy": CSP, "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
+  "x-frame-options": "DENY", "cross-origin-opener-policy": "same-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   ...(TRUST_PROXY ? { "strict-transport-security": "max-age=31536000; includeSubDomains" } : {}),
 };
 

@@ -160,6 +160,16 @@ export function verify(publicKeyText, message, sigText) {
 // ---------- wallet quantum exposure ----------
 const b58check = mk58check(sha256);
 const SHOR = "A large enough quantum computer running Shor's algorithm could work out the private key from a visible public key, then move the funds.";
+// Addresses whose public key is public through a route the address itself doesn't show.
+const KNOWN_EXPOSED = {
+  "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa": "This is the address of Bitcoin's first block. That block paid its reward straight to the public key (a pay-to-public-key output), so the key has been public since January 2009, and anything sent to this address is exposed.",
+};
+// EVM chains checked by the live lookup (same address on each). PublicNode endpoints.
+const EVM_CHAINS = [["Ethereum", "ethereum-rpc"], ["Base", "base-rpc"], ["Arbitrum", "arbitrum-one-rpc"], ["Optimism", "optimism-rpc"], ["BNB Chain", "bsc-rpc"]];
+export const liveHosts = [
+  "https://mempool.space", "https://solana-rpc.publicnode.com",
+  ...EVM_CHAINS.map(([, s]) => `https://${s}.publicnode.com`),
+];
 
 function ethChecksumOk(addr) {
   const hex = addr.slice(2);
@@ -185,9 +195,9 @@ export function analyzeAddress(input) {
     if (!ethChecksumOk(a)) return { exposure: "invalid", chain: "Ethereum / EVM", label: "Checksum doesn't match", detail: "The mix of capital letters is wrong, which usually means a typo. Copy the address again." };
     return {
       chain: "Ethereum / EVM", type: "Account address", address: a, exposure: "depends", live: "eth",
-      label: "Hidden until it sends a transaction",
-      detail: "An EVM address is a hash of the public key. The first time it sends a transaction, the signature reveals the public key for good. " + SHOR,
-      advice: ["If this address has sent transactions, its key is already exposed: keep long-term savings in a fresh address that only receives.", "Smart-contract wallets (like Safe) depend on their owner keys, which follow the same rule."],
+      label: "Hidden until it signs anything",
+      detail: "An EVM address is a hash of the public key. Its first signature reveals the public key for good: a transaction on any EVM chain (Ethereum, Base, Arbitrum and others share the same address), or a signed message such as a \"Sign in\" prompt or a token permit. " + SHOR,
+      advice: ["If this address has sent transactions or signed messages anywhere, treat its key as exposed: keep long-term savings in a fresh address that only receives.", "Smart-contract wallets (like Safe) depend on their owner keys, which follow the same rule."],
     };
   }
 
@@ -213,7 +223,7 @@ export function analyzeAddress(input) {
     };
     if (ver === 0 && prog.length === 20) return {
       ...base, type: "Native SegWit (P2WPKH)", exposure: "depends", label: "Hidden until you spend",
-      detail: "Only a hash of the public key is visible. Spending from this address reveals the key, and anything left behind is then exposed. " + SHOR,
+      detail: "Only a hash of the public key is visible. Spending from this address, or signing a message with it, reveals the key, and anything left behind is then exposed. " + SHOR,
       advice: ["Never reuse an address after spending from it: send change to a fresh address.", "This is the safest common Bitcoin address type today, as long as it has never spent."],
     };
     if (ver === 0 && prog.length === 32) return {
@@ -231,11 +241,17 @@ export function analyzeAddress(input) {
       if (raw.length === 21 && [0x00, 0x05, 0x6f, 0xc4].includes(raw[0])) {
         const p2sh = raw[0] === 0x05 || raw[0] === 0xc4;
         const net = raw[0] === 0x00 || raw[0] === 0x05 ? "Bitcoin" : "Bitcoin testnet";
+        const type = p2sh ? "Script hash (P2SH)" : "Legacy (P2PKH)";
+        const base = { chain: net, address: a, live: net === "Bitcoin" ? "btc" : null, type };
+        if (KNOWN_EXPOSED[a]) return { ...base, exposure: "exposed", label: "Public key visible now", detail: KNOWN_EXPOSED[a] + " " + SHOR, advice: ["Never send coins to this address: it's a famous landmark, not a safe place."] };
         return {
-          chain: net, address: a, live: net === "Bitcoin" ? "btc" : null,
-          type: p2sh ? "Script hash (P2SH)" : "Legacy (P2PKH)", exposure: "depends", label: "Hidden until you spend",
-          detail: (p2sh ? "The script and its keys are" : "The public key is") + " hidden behind a hash until the first spend reveals it. " + SHOR,
-          advice: ["Don't reuse the address after spending from it.", p2sh ? "Multisig helps against theft today but not against a quantum attacker who sees all the keys." : "Legacy addresses work but cost more in fees: a fresh bc1q… address is a better home for savings."],
+          ...base, exposure: "depends", label: "Hidden until you spend",
+          detail: (p2sh ? "The script and its keys are" : "The public key is") + " hidden behind a hash until the first spend, or a signed message, reveals it. " + SHOR,
+          advice: [
+            "Don't reuse the address after spending from it.",
+            "If it held coins before August 2017, spending them on a fork such as Bitcoin Cash also revealed the key.",
+            p2sh ? "Multisig helps against theft today but not against a quantum attacker who sees all the keys." : "Coins mined in 2009–2011 were often paid straight to a public key (P2PK), which is exposed whatever the address shows.",
+          ],
         };
       }
     } catch {}
@@ -275,11 +291,13 @@ export async function liveCheck(r) {
     const bal = (cs.funded_txo_sum - cs.spent_txo_sum + ms.funded_txo_sum - ms.spent_txo_sum) / 1e8;
     const txs = cs.tx_count + ms.tx_count;
     if (r.exposure === "exposed") return { exposed: true, facts: [`${txs} transactions`, `${bal} BTC at this address`] };
-    return { exposed: spent > 0, facts: [`${txs} transactions`, spent > 0 ? `Has spent ${spent} times: public key revealed` : "Has never spent: key still hidden", `${bal} BTC at this address`] };
+    if (spent > 0) return { exposed: true, facts: [`${txs} transactions`, `Has spent ${spent} times: public key revealed`, `${bal} BTC at this address`] };
+    return { exposed: false, facts: [`${txs} transactions`, "No spends from this address on Bitcoin", `${bal} BTC at this address`,
+      "Not visible here: a message signed with this address, or a spend on a fork such as Bitcoin Cash. Either one would also reveal the key."] };
   }
   if (r.live === "eth") {
-    const rpc = async (method, params) => {
-      const res = await fetch("https://ethereum-rpc.publicnode.com", {
+    const rpc = async (sub, method, params) => {
+      const res = await fetch(`https://${sub}.publicnode.com`, {
         method: "POST", headers: { "content-type": "application/json" }, signal: timeout(10000),
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
       });
@@ -287,11 +305,25 @@ export async function liveCheck(r) {
       if (j.error) throw new Error(j.error.message);
       return j.result;
     };
-    const [nonce, code, bal] = await Promise.all([
-      rpc("eth_getTransactionCount", [r.address, "latest"]), rpc("eth_getCode", [r.address, "latest"]), rpc("eth_getBalance", [r.address, "latest"])]);
-    const n = parseInt(nonce, 16), eth = Number(BigInt(bal)) / 1e18;
-    if (code && code !== "0x") return { exposed: null, facts: ["Smart-contract wallet: exposure depends on its owner keys", `${eth.toFixed(4)} ETH on Ethereum mainnet`] };
-    return { exposed: n > 0, facts: [n > 0 ? `Has sent ${n} transactions: public key revealed` : "Has never sent a transaction: key still hidden", `${eth.toFixed(4)} ETH on Ethereum mainnet`] };
+    const [code, bal, ...nonces] = await Promise.allSettled([
+      rpc("ethereum-rpc", "eth_getCode", [r.address, "latest"]), rpc("ethereum-rpc", "eth_getBalance", [r.address, "latest"]),
+      ...EVM_CHAINS.map(([, sub]) => rpc(sub, "eth_getTransactionCount", [r.address, "latest"]))]);
+    const ethBal = bal.status === "fulfilled" ? [`${(Number(BigInt(bal.value)) / 1e18).toFixed(4)} ETH on Ethereum mainnet`] : [];
+    if (code.status === "fulfilled" && code.value && code.value !== "0x")
+      return { exposed: null, facts: ["Smart-contract wallet: exposure depends on its owner keys", ...ethBal] };
+    const sent = [], clean = [], failed = [];
+    nonces.forEach((n, i) => {
+      const name = EVM_CHAINS[i][0];
+      if (n.status !== "fulfilled") failed.push(name);
+      else if (parseInt(n.value, 16) > 0) sent.push(`${name} (${parseInt(n.value, 16)})`);
+      else clean.push(name);
+    });
+    if (!sent.length && !clean.length) throw new Error("No EVM chain answered.");
+    const facts = sent.length ? [`Sent transactions on ${sent.join(", ")}: public key revealed`] : [`No transactions sent on ${clean.join(", ")}`];
+    if (failed.length) facts.push(`Couldn't check ${failed.join(", ")} just now`);
+    facts.push(...ethBal);
+    if (!sent.length) facts.push("Not visible here: signed messages (\"Sign in\" prompts, token permits) and other EVM chains. If this address has signed anything, treat its key as exposed.");
+    return { exposed: sent.length > 0, facts };
   }
   if (r.live === "sol") {
     const res = await fetch("https://solana-rpc.publicnode.com", {
