@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Krypto Quant</title>
+<meta name="description" content="What Krypto Quant collects, what it sends, and what it never sees.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#06120d;--bg2:#0b1c15;--bg3:#040d09;--line:#1e3a2c;--ink:#e6f3ec;--mute:#a3bdb0;--kr:#46f29a;--disp:"Unbounded","Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "IBM Plex Sans",system-ui,sans-serif}
+a{color:var(--kr)}
+a:focus-visible{outline:2px solid var(--kr);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+nav .brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:17px;color:var(--ink);text-decoration:none;margin-right:auto}
+nav .back{color:var(--mute);text-decoration:none;font-weight:500;padding:10px 0}
+nav .back:hover{color:var(--kr)}
+main{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+h1,h2{font-family:var(--disp);letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);font-weight:700}
+h2{font-size:21px;font-weight:500;margin:40px 0 10px;color:var(--kr)}
+p,ul{margin:0 0 14px}
+ul{padding-left:1.2em}
+li{margin-bottom:6px}
+.updated{color:var(--mute);margin-top:10px}
+.short{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-top:28px}
+.short p{margin:0}
+.short b{color:var(--kr)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:15px;padding:24px max(5vw,16px);text-align:center}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <a class="brand" href="/"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M13 0 26 9 21 30H5L0 9z" fill="#1aa865"/><path d="M13 0 26 9 13 12z" fill="#7dffbd"/><path d="M13 0 0 9l13 3z" fill="#46f29a"/><path d="M13 12 21 30H5z" fill="#0f6b3d"/></svg>Krypto Quant</a>
+  <a class="back" href="/">← Back to the tools</a>
+</nav>
+
+<main>
+  <h1>Privacy</h1>
+  <p class="updated">Last updated 4 December 2026</p>
+
+  <div class="short">
+    <p><b>The short version:</b> no accounts, no cookies, no analytics, no ads. Your keys and messages never leave your browser. We don't sell or share anything, because we don't keep anything.</p>
+  </div>
+
+  <h2>Vault</h2>
+  <p>Key generation, encryption, decryption, signing and verification all run in your browser. Your secret key, your messages and your signatures are never sent to our server or anyone else.</p>
+  <p>The vault doesn't save anything either: close the tab and it's gone. If you want to keep a secret key, it's up to you to store it somewhere safe. We can't recover it for you, because we never had it.</p>
+
+  <h2>Wallet check</h2>
+  <p>When you enter an address, your browser works out the address type and its quantum exposure by itself. Nothing is sent anywhere.</p>
+  <p>Only if you press <b>Check on-chain now</b> does your browser send that address directly to a public blockchain service: <a href="https://mempool.space">mempool.space</a> for Bitcoin, or <a href="https://www.publicnode.com">PublicNode</a> for Ethereum and Solana. Those services see the address and your IP address, under their own privacy policies. The request doesn't pass through our server.</p>
+
+  <h2>Site scan</h2>
+  <p>When you scan a website, the name you type is sent to our server. Our server then connects to that site and reads the public details of its secure connection. The scanned site sees our server, not you.</p>
+  <p>Results are kept in memory for up to 10 minutes so repeat scans are quick, then dropped. Our app doesn't write scans to disk or to logs.</p>
+
+  <h2>Abuse protection</h2>
+  <p>To stop the scanner being misused, each visitor can run 10 scans a minute. To count them, our server holds your IP address in memory for a minute or two, then discards it. It isn't stored or used for anything else.</p>
+
+  <h2>Hosting and fonts</h2>
+  <p>The site runs on <a href="https://render.com/privacy">Render</a>, with <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> in front of it. Like any web host, they may keep standard request logs (such as IP address, time and page requested) under their own privacy policies.</p>
+  <p>The typefaces load from <a href="https://policies.google.com/privacy">Google Fonts</a>, so your browser requests them from Google.</p>
+
+  <h2>Children</h2>
+  <p>Krypto Quant isn't directed at children under 13, and we don't knowingly collect anything from them.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, we'll update this page and the date at the top.</p>
+</main>
+
+<footer>Krypto Quant · Post-quantum defense tools · <a href="/">Home</a></footer>
+
+</body>
+</html>

@@ -199,7 +199,8 @@ async function handle(req, res) {
   }
 
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end(); }
-  const rel = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
+  let rel = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
+  if (!path.extname(rel)) rel += ".html"; // clean URLs: /privacy serves privacy.html
   const file = path.resolve(SITE, rel);
   if (!file.startsWith(SITE + path.sep)) { res.writeHead(403); return res.end(); }
   try {
