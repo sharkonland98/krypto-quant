@@ -1,0 +1,24 @@
+{
+  "name": "krypto-quant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Krypto Quant: post-quantum defense tools (vault, wallet exposure check, TLS scanner)",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "esbuild src/kq.js --bundle --minify --format=iife --global-name=KQ --target=es2022 --outfile=site/kq.js",
+    "test": "node --test test/",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "@noble/post-quantum": "^0.7.1",
+    "@scure/base": "^2.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

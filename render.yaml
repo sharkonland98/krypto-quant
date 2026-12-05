@@ -1,0 +1,15 @@
+# Render Blueprint: Render reads this when you create the service from the repo.
+services:
+  - type: web
+    name: krypto-quant
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build && npm test
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: TRUST_PROXY
+        value: "1"

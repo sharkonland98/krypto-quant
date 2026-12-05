@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krypto Quant</title>
+<meta name="description" content="Post-quantum defense tools: encrypt with ML-KEM and ML-DSA, check crypto wallet quantum exposure, and scan websites for quantum-safe TLS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion site for a serious security tool: confident, exact, no hype
+   IDEA a mineral specimen of kryptonite: lattice crystals that are also the three tools (lattice maths powers ML-KEM)
+   PICTURE three glowing crystal clusters on a rock shelf, one per tool, each a link; lattice dots etched on the faces
+   COLOUR deep mineral green-black ground in both themes, kryptonite green lead, mint ink, amber for "depends", coral for "exposed"
+   TYPE Unbounded (display) + IBM Plex Sans (text) + IBM Plex Mono (keys)
+   LAYOUT nav; title and intro across the top; crystal band full width with station labels under; tools in tabs; Mosca risk calculator; footer. Phone: stacked */
+:root{color-scheme:dark;--bg:#06120d;--bg2:#0b1c15;--bg3:#040d09;--line:#1e3a2c;--ink:#e6f3ec;--mute:#a3bdb0;--kr:#46f29a;--kr2:#1aa865;--warn:#ffb547;--bad:#ff6b57;--disp:"Unbounded","Arial Black",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--kr)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+h1,h2,h3{font-family:var(--disp);letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:700}
+h3{font-size:19px;font-weight:500}
+p{margin:0 0 12px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+nav .brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:17px;color:var(--ink);text-decoration:none;margin-right:auto}
+nav .links{display:flex;flex-wrap:wrap;gap:4px 18px}
+nav .links a{color:var(--mute);text-decoration:none;padding:10px 0;font-weight:500}
+nav .links a:hover{color:var(--kr)}
+.hero{padding-bottom:0;padding-top:clamp(24px,3.4vw,48px)}
+.hero h1{font-size:clamp(34px,5.6vw,76px);font-weight:700}
+.hero h1 span{display:block;color:var(--kr);font-size:.62em;margin-top:.12em}
+.intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 48px;align-items:end}
+.lede{font-size:18px;color:var(--mute);max-width:36em;margin:0}
+.lede b{color:var(--ink);font-weight:600}
+.cluster{display:block;width:100%;aspect-ratio:1200/360;margin-top:20px}
+.cluster a{cursor:pointer}
+.cluster a:focus-visible .gl{opacity:1}
+.cluster .gl{opacity:.55;transition:opacity .3s}
+.cluster a:hover .gl{opacity:1}
+@media (prefers-reduced-motion:no-preference){.cluster .pulse{animation:pulse 5s ease-in-out infinite}.cluster .p2{animation-delay:-1.6s}.cluster .p3{animation-delay:-3.2s}}
+@keyframes pulse{50%{opacity:.25}}
+.stations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg3)}
+.stations a{display:block;padding:18px max(2.5vw,12px) 22px;text-decoration:none;color:var(--ink);text-align:center;border-left:1px solid var(--line)}
+.stations a:first-child{border-left:0}
+.stations a:hover h3,.stations a:focus-visible h3{color:var(--kr)}
+.stations p{color:var(--mute);margin:6px 0 0;font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 20px}
+.tab{font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.tab[aria-selected=true]{background:var(--kr);border-color:var(--kr);color:#03140b}
+.tab:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--kr);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{margin-bottom:6px}
+.note{color:var(--mute);font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+textarea,input[type=text],input[type=password]{width:100%;font:16px/1.4 "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;min-height:92px}
+textarea.key{font:13px/1.45 var(--mono);min-height:120px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.row input{flex:1 1 220px}
+button.b{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--kr);background:var(--kr);color:#03140b;cursor:pointer}
+button.b.o{background:transparent;color:var(--kr)}
+button.b:hover{filter:brightness(1.1)}
+button.b:disabled{opacity:.5;cursor:default}
+.fp{font:500 clamp(17px,2.2vw,22px)/1.2 var(--mono);color:var(--kr);letter-spacing:.04em;margin:4px 0 2px;white-space:nowrap;overflow-x:auto}
+.status{margin-top:10px;font-size:15px;min-height:1.5em}
+.status.ok{color:var(--kr)}.status.err{color:var(--bad)}.status.info{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font:500 14px "IBM Plex Sans",sans-serif;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg3);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--kr)}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;margin-top:16px}
+.badge{grid-row:span 2;width:84px;height:84px;display:grid;place-items:center;font:700 34px var(--disp);border-radius:18px;color:#03140b}
+.v-exposed .badge{background:var(--bad)}.v-depends .badge{background:var(--warn)}.v-safe .badge,.v-A .badge{background:var(--kr)}.v-C .badge{background:var(--warn)}.v-D .badge{background:var(--bad)}.v-invalid .badge{background:var(--line);color:var(--ink)}
+.verdict h3{font-size:clamp(20px,2.4vw,26px);line-height:1.15}
+.verdict .sub{color:var(--mute)}
+.facts{list-style:none;padding:0;margin:14px 0 0}
+.facts li{position:relative;padding:6px 0 6px 28px;border-top:1px solid var(--line)}
+.facts li::before{content:"";position:absolute;left:4px;top:13px;width:12px;height:12px;border-radius:50%;background:var(--mute)}
+.facts li.y::before{background:var(--kr)}.facts li.n::before{background:var(--bad)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-top:14px}
+.kv div{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kv span{display:block;color:var(--mute);font-size:13px}
+.kv b{font:500 15px var(--mono);overflow-wrap:anywhere}
+.mosca{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px;align-items:start;margin-top:24px}
+.slider label{display:flex;justify-content:space-between;gap:12px}
+.slider output{font:500 16px var(--mono);color:var(--kr);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--kr);height:32px}
+.tl{position:relative;margin-top:6px}
+.lane{position:relative;height:46px;background:var(--bg3);border:1px solid var(--line);border-radius:10px;margin:8px 0 4px;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 10px;font-size:14px;font-weight:600;color:#03140b;white-space:nowrap;overflow:hidden}
+.lanelab{font-size:14px;color:var(--mute)}
+.axis{display:flex;justify-content:space-between;font:13px var(--mono);color:var(--mute);margin-top:6px}
+.qline{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--bad);border-radius:2px}
+.risk{font-family:var(--disp);font-size:clamp(22px,3vw,32px);margin:16px 0 6px}
+.risk.bad{color:var(--bad)}.risk.good{color:var(--kr)}
+.facts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.facts3 b{display:block;font:700 clamp(26px,3vw,34px) var(--disp);color:var(--kr);margin-bottom:6px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+[hidden]{display:none!important}
+@media(max-width:900px){.grid2,.mosca{grid-template-columns:minmax(0,1fr)}.intro{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stations{grid-template-columns:minmax(0,1fr)}.stations a{border-left:0;border-top:1px solid var(--line);text-align:left}.facts3{grid-template-columns:minmax(0,1fr)}.badge{width:64px;height:64px;font-size:26px}nav .links{width:100%}}
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <a class="brand" href="#top"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M13 0 26 9 21 30H5L0 9z" fill="#1aa865"/><path d="M13 0 26 9 13 12z" fill="#7dffbd"/><path d="M13 0 0 9l13 3z" fill="#46f29a"/><path d="M13 12 21 30H5z" fill="#0f6b3d"/></svg>Krypto Quant</a>
+  <div class="links"><a href="#vault">Vault</a><a href="#wallet">Wallet check</a><a href="#scan">Site scan</a><a href="#why">Why now</a></div>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <div class="intro">
+      <h1>Krypto Quant <span>for the quantum era</span></h1>
+      <p class="lede">Quantum computers will break the encryption behind today's internet and crypto wallets. Attackers are already <b>recording data now to decrypt later</b>. Krypto Quant gives you three free tools to defend against it, built on the post-quantum standards NIST published in 2024.</p>
+    </div>
+  </div>
+  <svg class="cluster" id="cluster" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Three glowing kryptonite crystals, one for each tool"></svg>
+</header>
+<div class="stations">
+  <a href="#vault"><h3>Vault</h3><p>Encrypt and sign with ML-KEM and ML-DSA, in your browser</p></a>
+  <a href="#wallet"><h3>Wallet check</h3><p>Is your Bitcoin, Ethereum or Solana key exposed?</p></a>
+  <a href="#scan"><h3>Site scan</h3><p>Does a website use quantum-safe encryption?</p></a>
+</div>
+
+<main class="band" id="tools">
+  <div class="wrap">
+    <h2>Tools</h2>
+    <div class="tabs" role="tablist" aria-label="Tools">
+      <button class="tab" role="tab" id="t-vault" aria-controls="vault">Vault</button>
+      <button class="tab" role="tab" id="t-wallet" aria-controls="wallet">Wallet check</button>
+      <button class="tab" role="tab" id="t-scan" aria-controls="scan">Site scan</button>
+    </div>
+
+    <section id="vault" role="tabpanel" aria-labelledby="t-vault">
+      <p class="note">Hybrid X-Wing key exchange (ML-KEM-768 + X25519) with AES-256-GCM, and ML-DSA-65 signatures. Keys are made in this browser and never leave it. Experimental: get an independent review before trusting it with life-or-death secrets.</p>
+      <div class="grid2">
+        <div class="card">
+          <h3>Your keys</h3>
+          <p class="note">An example identity was just generated for you. Share the public key; keep the secret key safe. Lose it and messages to you can't be read.</p>
+          <label>Fingerprint</label>
+          <div class="fp" id="fp">…</div>
+          <label for="pub">Public key (share this)</label>
+          <textarea class="key" id="pub" readonly></textarea>
+          <div class="row"><button class="b o" data-copy="pub">Copy public key</button><button class="b o" id="newkeys">New keys</button></div>
+          <label for="sec">Secret key (never share)</label>
+          <div class="row" style="margin-top:0"><input type="password" id="sec" readonly autocomplete="off" spellcheck="false" style="font-family:var(--mono)"><button class="b o" id="showsec">Show</button><button class="b o" data-copy="sec">Copy</button></div>
+          <label for="loadsec">Use an existing secret key</label>
+          <div class="row" style="margin-top:0"><input type="password" id="loadsec" placeholder="kq-secret-…" autocomplete="off" spellcheck="false"><button class="b" id="loadbtn">Load</button></div>
+          <div class="status" id="keystat"></div>
+        </div>
+        <div class="card">
+          <h3>Encrypt a message</h3>
+          <label for="to">Recipient's public key</label>
+          <textarea class="key" id="to" placeholder="-----BEGIN KRYPTO QUANT PUBLIC KEY-----"></textarea>
+          <div class="row" style="margin-top:6px"><button class="chip" id="toself">Use my own key</button></div>
+          <label for="plain">Message</label>
+          <textarea id="plain">Meet at the usual place, 9pm. Bring the hardware wallet.</textarea>
+          <div class="row"><button class="b" id="encbtn">Encrypt</button></div>
+          <label for="encout">Encrypted message</label>
+          <textarea class="key" id="encout" readonly></textarea>
+          <div class="row"><button class="b o" data-copy="encout">Copy</button></div>
+          <div class="status" id="encstat"></div>
+        </div>
+        <div class="card">
+          <h3>Decrypt a message</h3>
+          <label for="encin">Encrypted message sent to you</label>
+          <textarea class="key" id="encin" placeholder="-----BEGIN KRYPTO QUANT MESSAGE-----"></textarea>
+          <div class="row"><button class="b" id="decbtn">Decrypt with my secret key</button></div>
+          <label for="decout">Message</label>
+          <textarea id="decout" readonly></textarea>
+          <div class="status" id="decstat"></div>
+        </div>
+        <div class="card">
+          <h3>Sign and verify</h3>
+          <label for="smsg">Message</label>
+          <textarea id="smsg">I, the holder of this key, approve release of invoice 2026-118 for $4,200.</textarea>
+          <div class="row"><button class="b" id="signbtn">Sign with my key</button><button class="b o" id="verbtn">Verify</button></div>
+          <label for="sig">Signature</label>
+          <textarea class="key" id="sig" placeholder="-----BEGIN KRYPTO QUANT SIGNATURE-----"></textarea>
+          <label for="vpub">Signer's public key (for verifying)</label>
+          <textarea class="key" id="vpub" placeholder="-----BEGIN KRYPTO QUANT PUBLIC KEY-----"></textarea>
+          <div class="status" id="sigstat"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="wallet" role="tabpanel" aria-labelledby="t-wallet" hidden>
+      <div class="card">
+        <h3>Is your crypto wallet's key exposed to quantum attack?</h3>
+        <p class="note">Wallets are protected by elliptic-curve keys, which Shor's algorithm breaks. What matters is whether your public key is already visible on-chain. The check runs in your browser; the live lookup reads public blockchain data only.</p>
+        <label for="addr">Wallet address</label>
+        <div class="row" style="margin-top:0"><input type="text" id="addr" spellcheck="false" autocomplete="off" style="font-family:var(--mono)"><button class="b" id="addrbtn">Check</button></div>
+        <div class="chips" id="examples"></div>
+        <p class="note" style="margin-top:8px">Examples are public test vectors and well-known addresses.</p>
+        <div id="wres"></div>
+      </div>
+    </section>
+
+    <section id="scan" role="tabpanel" aria-labelledby="t-scan" hidden>
+      <div class="card">
+        <h3>Does this website use quantum-safe encryption?</h3>
+        <p class="note">Krypto Quant connects to the site and tests whether it accepts a post-quantum hybrid key exchange (X25519MLKEM768). Without it, traffic recorded today can be decrypted once quantum computers arrive.</p>
+        <label for="host">Website</label>
+        <div class="row" style="margin-top:0"><input type="text" id="host" placeholder="example.com" spellcheck="false" autocomplete="off"><button class="b" id="scanbtn">Scan</button></div>
+        <div class="chips"><span class="note" style="align-self:center">Real scans from 4 Dec 2026:</span><button class="chip" data-ex="0">cloudflare.com</button><button class="chip" data-ex="1">github.com</button></div>
+        <div class="status" id="scanstat"></div>
+        <div id="sres"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<section class="band" id="why" style="background:var(--bg3);border-top:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Are your secrets already at risk?</h2>
+    <p class="lede" style="margin-top:12px">Mosca's rule: if the years your data must stay secret plus the years it takes you to upgrade are longer than the years until a quantum computer can break today's encryption, you are already exposed. Drag the sliders.</p>
+    <div class="mosca">
+      <div>
+        <div class="slider"><label for="mx">Data must stay secret <output id="ox"></output></label><input type="range" id="mx" min="0" max="30" value="10"></div>
+        <div class="slider"><label for="my">Time to upgrade your systems <output id="oy"></output></label><input type="range" id="my" min="0" max="15" value="5"></div>
+        <div class="slider"><label for="mz">Years until a quantum computer can break it <output id="oz"></output></label><input type="range" id="mz" min="3" max="30" value="10"></div>
+        <p class="note">Expert estimates for the third number vary widely, most often landing in the 2030s. Nobody knows for sure, which is the point.</p>
+      </div>
+      <div>
+        <div class="risk" id="risk"></div>
+        <p id="riskt" style="color:var(--mute)"></p>
+        <div class="tl" id="tl">
+          <div class="lanelab">Your data</div>
+          <div class="lane" id="lane1"></div>
+          <div class="lanelab">Quantum computer arrives</div>
+          <div class="lane" id="lane2"></div>
+          <div class="axis" id="axis"></div>
+        </div>
+      </div>
+    </div>
+    <div class="facts3">
+      <div><b>Aug 2024</b>NIST publishes the first post-quantum standards: FIPS 203 (ML-KEM), 204 (ML-DSA) and 205 (SLH-DSA).</div>
+      <div><b>2030</b>NIST's draft transition plan deprecates RSA and elliptic-curve encryption at today's common key sizes.</div>
+      <div><b>2035</b>The same plan disallows them entirely. Data encrypted with them before then is only as safe as that deadline.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <div><b style="color:var(--ink);font-family:var(--disp);font-weight:500">Krypto Quant</b><br>Post-quantum defense tools. Vault and wallet check run entirely in your browser.</div>
+    <div>Built on the open-source <a href="https://github.com/paulmillr/noble-post-quantum">noble post-quantum</a> library.<br>Not financial or security advice. Use at your own risk.</div>
+  </div>
+</footer>
+
+<script src="kq.js"></script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const say = (el, kind, text) => { el.className = "status " + kind; el.textContent = text; };
+
+// ---------- crystal picture ----------
+{
+  const svg = $("#cluster");
+  let seed = 7;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const crystal = (cx, by, w, h, ang) => {
+    const tip = w * 0.85, L = cx - w / 2, R = cx + w / 2, T = by - h;
+    return `<g transform="rotate(${ang} ${cx} ${by})">
+      <polygon points="${L},${by} ${cx},${by + 6} ${cx},${T + 6} ${L},${T}" fill="url(#fl)"/>
+      <polygon points="${cx},${by + 6} ${R},${by} ${R},${T} ${cx},${T + 6}" fill="url(#fr)"/>
+      <polygon points="${L},${by} ${cx},${by + 6} ${cx},${T + 6} ${L},${T}" fill="url(#lat)"/>
+      <polygon points="${L},${T} ${cx},${T + 6} ${cx},${T - tip}" fill="#8dffc4"/>
+      <polygon points="${cx},${T + 6} ${R},${T} ${cx},${T - tip}" fill="#2fcf7c"/>
+      <polyline points="${L},${T} ${cx},${T - tip} ${R},${T}" fill="none" stroke="#d9ffe9" stroke-width="2" stroke-opacity=".7"/>
+      <line x1="${cx}" y1="${T + 6}" x2="${cx}" y2="${by + 6}" stroke="#d9ffe9" stroke-opacity=".35" stroke-width="1.5"/>
+    </g>`;
+  };
+  const groups = [["vault", 200, 1], ["wallet", 600, 2], ["scan", 1000, 3]].map(([id, x, k]) => {
+    const base = 318;
+    const big = k === 2 ? 210 : 170;
+    let g = "";
+    const side = [[-62, 0.55, -24], [58, 0.6, 20], [-28, 0.42, -10], [92, 0.35, 34]];
+    for (const [dx, s, a] of side) g += crystal(x + dx, base + 4, 46 + rnd() * 14, big * s + rnd() * 20, a + rnd() * 6);
+    g += crystal(x, base, 86, big, -4 + rnd() * 8);
+    return `<a href="#${id}" aria-label="Open ${id}"><circle class="gl pulse p${k}" cx="${x}" cy="${base - big * 0.55}" r="${big * 0.95}" fill="url(#glow)"/>${g}</a>`;
+  }).join("");
+  svg.innerHTML = `<defs>
+    <radialGradient id="glow"><stop offset="0" stop-color="#46f29a" stop-opacity=".55"/><stop offset="1" stop-color="#46f29a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6dffb0"/><stop offset="1" stop-color="#1aa865"/></linearGradient>
+    <linearGradient id="fr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16955a"/><stop offset="1" stop-color="#0a4d2c"/></linearGradient>
+    <pattern id="lat" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1.6" fill="#eafff3" fill-opacity=".45"/></pattern>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173126"/><stop offset="1" stop-color="#040d09"/></linearGradient>
+  </defs>
+  ${groups}
+  <path d="M0 330 C 120 300 240 316 330 322 S 520 296 600 314 S 800 330 880 316 S 1080 300 1200 322 V360 H0Z" fill="url(#rock)"/>
+  <path d="M0 330 C 120 300 240 316 330 322 S 520 296 600 314 S 800 330 880 316 S 1080 300 1200 322" fill="none" stroke="#2f5a46" stroke-width="2"/>`;
+}
+
+// ---------- tabs + hash routing ----------
+const TABS = ["vault", "wallet", "scan"];
+function show(id, scroll) {
+  for (const t of TABS) {
+    $("#t-" + t).setAttribute("aria-selected", t === id);
+    $("#" + t).hidden = t !== id;
+  }
+  if (scroll) $("#tools").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+for (const t of TABS) $("#t-" + t).addEventListener("click", () => { history.replaceState(null, "", "#" + t); show(t, false); });
+const route = (scroll) => { const h = location.hash.slice(1); if (TABS.includes(h)) show(h, scroll); else if (h === "why") $("#why").scrollIntoView(); };
+window.addEventListener("hashchange", () => route(true));
+show(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "vault", false);
+if (TABS.includes(location.hash.slice(1))) requestAnimationFrame(() => route(true));
+
+// ---------- copy buttons ----------
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  const el = $("#" + b.dataset.copy);
+  const old = b.textContent;
+  try { await navigator.clipboard.writeText(el.value); b.textContent = "Copied"; }
+  catch { el.type === "password" && (el.type = "text"); el.select(); b.textContent = "Press Ctrl+C"; }
+  setTimeout(() => (b.textContent = old), 1600);
+});
+
+// ---------- vault ----------
+let me;
+function useIdentity(id) {
+  me = id;
+  $("#fp").textContent = id.fingerprint;
+  $("#pub").value = id.publicKey;
+  $("#sec").value = id.secret;
+}
+async function demo() {
+  useIdentity(KQ.createIdentity());
+  $("#to").value = me.publicKey;
+  $("#vpub").value = me.publicKey;
+  const r = await KQ.encrypt(me.publicKey, $("#plain").value);
+  $("#encout").value = r.armored;
+  $("#encin").value = r.armored;
+  say($("#encstat"), "info", `Example: encrypted to your own key (${r.bytes.toLocaleString()} bytes).`);
+  $("#sig").value = KQ.sign(me, $("#smsg").value);
+  say($("#sigstat"), "info", "Example: the message above is signed with your key. Press Verify, or edit the message first to see tampering caught.");
+}
+$("#newkeys").addEventListener("click", () => {
+  useIdentity(KQ.createIdentity());
+  say($("#keystat"), "ok", "New keys made. Save the secret key before you leave this page.");
+});
+$("#showsec").addEventListener("click", (e) => {
+  const s = $("#sec"); const hid = s.type === "password";
+  s.type = hid ? "text" : "password"; e.target.textContent = hid ? "Hide" : "Show";
+});
+$("#loadbtn").addEventListener("click", () => {
+  try { useIdentity(KQ.loadSecret($("#loadsec").value)); $("#loadsec").value = ""; say($("#keystat"), "ok", "Secret key loaded. Fingerprint above."); }
+  catch (e) { say($("#keystat"), "err", e.message); }
+});
+$("#toself").addEventListener("click", () => { $("#to").value = me.publicKey; });
+$("#encbtn").addEventListener("click", async () => {
+  try {
+    if (!$("#plain").value) throw new Error("Type a message to encrypt.");
+    const r = await KQ.encrypt($("#to").value, $("#plain").value);
+    $("#encout").value = r.armored;
+    say($("#encstat"), "ok", `Encrypted for key ${r.recipient} (${r.bytes.toLocaleString()} bytes). Only the matching secret key can open it.`);
+  } catch (e) { say($("#encstat"), "err", e.message); }
+});
+$("#decbtn").addEventListener("click", async () => {
+  try {
+    $("#decout").value = await KQ.decrypt(me, $("#encin").value);
+    say($("#decstat"), "ok", "Decrypted and verified untouched.");
+  } catch (e) { $("#decout").value = ""; say($("#decstat"), "err", e.message); }
+});
+$("#signbtn").addEventListener("click", () => {
+  try { $("#sig").value = KQ.sign(me, $("#smsg").value); $("#vpub").value = me.publicKey; say($("#sigstat"), "ok", `Signed with key ${me.fingerprint}.`); }
+  catch (e) { say($("#sigstat"), "err", e.message); }
+});
+$("#verbtn").addEventListener("click", () => {
+  try {
+    const r = KQ.verify($("#vpub").value, $("#smsg").value, $("#sig").value);
+    say($("#sigstat"), r.valid ? "ok" : "err", r.valid ? `Valid signature from key ${r.signer}.` : r.reason);
+  } catch (e) { say($("#sigstat"), "err", e.message); }
+});
+
+// ---------- wallet check ----------
+const EX = [
+  ["Bitcoin Taproot", "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0"],
+  ["Bitcoin SegWit", "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"],
+  ["Ethereum", "0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe"],
+  ["Solana", "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"],
+];
+$("#examples").innerHTML = EX.map(([n], i) => `<button class="chip" data-w="${i}">${esc(n)}</button>`).join("");
+$("#examples").addEventListener("click", (e) => { const b = e.target.closest("[data-w]"); if (b) { $("#addr").value = EX[b.dataset.w][1]; checkAddr(); } });
+const BADGE = { exposed: "!", depends: "?", safe: "✓", invalid: "–" };
+function checkAddr() {
+  const r = KQ.analyzeAddress($("#addr").value);
+  const meta = [r.chain, r.type].filter(Boolean).map(esc).join(" · ");
+  $("#wres").innerHTML = `<div class="verdict v-${r.exposure}"><div class="badge" aria-hidden="true">${BADGE[r.exposure]}</div>
+    <h3>${esc(r.label)}</h3><div class="sub">${meta}</div></div>
+    <p style="margin-top:14px">${esc(r.detail)}</p>
+    ${r.advice ? `<ul class="facts">${r.advice.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+    ${r.live ? `<div class="row"><button class="b o" id="livebtn">Check on-chain now</button></div><div class="status" id="livestat"></div><ul class="facts" id="livefacts"></ul>` : ""}`;
+  if (r.live) $("#livebtn").addEventListener("click", async () => {
+    const st = $("#livestat");
+    say(st, "info", "Looking up public blockchain data…");
+    try {
+      const L = await KQ.liveCheck(r);
+      say(st, L.exposed ? "err" : L.exposed === false ? "ok" : "info",
+        L.exposed ? "On-chain: the public key is exposed." : L.exposed === false ? "On-chain: the key is still hidden." : "On-chain result below.");
+      $("#livefacts").innerHTML = L.facts.map((f) => `<li>${esc(f)}</li>`).join("");
+    } catch (e) {
+      say(st, "err", "Couldn't reach the public blockchain lookup. Some previews block network calls; on the hosted site this works.");
+    }
+  });
+}
+$("#addrbtn").addEventListener("click", checkAddr);
+$("#addr").addEventListener("keydown", (e) => { if (e.key === "Enter") checkAddr(); });
+
+// ---------- site scan ----------
+const SAMPLES = [
+  {"host":"cloudflare.com","grade":"A","verdict":"Quantum-safe key exchange. Traffic recorded today can't be decrypted later by a quantum computer.","pq":true,"protocol":"TLSv1.3","group":"X25519MLKEM768","cipher":"TLS_AES_256_GCM_SHA384","cert":{"key":"ECDSA P-256","signature":"ecdsa-with-SHA256","issuer":"Google Trust Services","validTo":"2027-02-01"},"findings":[{"ok":true,"text":"Negotiates X25519MLKEM768, a hybrid of classical and ML-KEM (FIPS 203) key exchange."},{"ok":true,"text":"Uses TLS 1.3."},{"ok":null,"text":"Certificate key is ECDSA P-256, which is classical. That's normal today: browsers don't support post-quantum certificates yet, and a forged certificate needs a quantum computer at the moment of the attack, not later."}]},
+  {"host":"github.com","grade":"C","verdict":"Modern TLS, but classical key exchange only. Anyone recording this traffic now could decrypt it once quantum computers are strong enough.","pq":false,"protocol":"TLSv1.3","group":"X25519","cipher":"TLS_AES_128_GCM_SHA256","cert":{"key":"ECDSA P-256","signature":"ecdsa-with-SHA256","issuer":"Sectigo Limited","validTo":"2027-01-27"},"findings":[{"ok":false,"text":"Rejects every post-quantum hybrid key exchange group (X25519MLKEM768 and friends)."},{"ok":true,"text":"Uses TLS 1.3."},{"ok":null,"text":"Certificate key is ECDSA P-256, which is classical. That's normal today: browsers don't support post-quantum certificates yet, and a forged certificate needs a quantum computer at the moment of the attack, not later."}]},
+];
+function renderScan(r, sample) {
+  const cls = r.findings.map((f) => f.ok === true ? "y" : f.ok === false ? "n" : "");
+  $("#sres").innerHTML = `<div class="verdict v-${esc(r.grade)}"><div class="badge" aria-hidden="true">${esc(r.grade)}</div>
+    <h3>${esc(r.host)}</h3><div class="sub">${sample ? "Example scan, 4 Dec 2026 · " : ""}${esc(r.verdict)}</div></div>
+    <div class="kv"><div><span>Key exchange</span><b>${esc(r.group || "unknown")}</b></div><div><span>Protocol</span><b>${esc(r.protocol || "unknown")}</b></div>
+    <div><span>Certificate</span><b>${esc(r.cert ? r.cert.key : "unknown")}</b></div><div><span>Issuer</span><b>${esc(r.cert ? r.cert.issuer : "unknown")}</b></div></div>
+    <ul class="facts">${r.findings.map((f, i) => `<li class="${cls[i]}">${esc(f.text)}</li>`).join("")}</ul>`;
+}
+document.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", () => { say($("#scanstat"), "info", ""); renderScan(SAMPLES[b.dataset.ex], true); }));
+async function runScan() {
+  const host = $("#host").value.trim();
+  const st = $("#scanstat");
+  if (!host) return say(st, "err", "Type a website, like example.com.");
+  say(st, "info", `Connecting to ${host}…`);
+  $("#scanbtn").disabled = true;
+  try {
+    const res = await fetch("/api/scan?host=" + encodeURIComponent(host), { signal: AbortSignal.timeout(30000) });
+    const j = await res.json();
+    if (!res.ok) throw Object.assign(new Error(j.error || "Scan failed."), { shown: true });
+    say(st, "", "");
+    renderScan(j, false);
+  } catch (e) {
+    say(st, "err", e.shown ? e.message : "The scanner server isn't reachable from this page. It runs on the hosted Krypto Quant site; the examples above are real scans.");
+  } finally { $("#scanbtn").disabled = false; }
+}
+$("#scanbtn").addEventListener("click", runScan);
+$("#host").addEventListener("keydown", (e) => { if (e.key === "Enter") runScan(); });
+renderScan(SAMPLES[0], true);
+
+// ---------- Mosca calculator ----------
+const NOW = new Date().getFullYear(), SPAN = 40;
+function mosca() {
+  const x = +$("#mx").value, y = +$("#my").value, z = +$("#mz").value;
+  const yrs = (n) => `${n} year${n === 1 ? "" : "s"}`;
+  $("#ox").textContent = yrs(x); $("#oy").textContent = yrs(y); $("#oz").textContent = yrs(z);
+  const pct = (n) => Math.min(100, (n / SPAN) * 100);
+  const gap = x + y - z;
+  const safeEnd = Math.min(x + y, Math.max(z, y));
+  const lab = (n, long, short) => n >= 6 ? long : n >= 3 ? short : "";
+  $("#lane1").innerHTML = `<div class="seg" title="Upgrading: ${yrs(y)}" style="left:0;width:${pct(y)}%;background:#7aa894">${lab(y, "Upgrading", "Upgr.")}</div>
+    <div class="seg" title="Secret and safe" style="left:${pct(y)}%;width:${pct(safeEnd - y)}%;background:var(--kr)">${lab(safeEnd - y, "Secret, safe", "Safe")}</div>
+    ${gap > 0 ? `<div class="seg" title="Secret but exposed: ${yrs(Math.min(gap, x))}" style="left:${pct(Math.max(z, y))}%;width:${pct(x + y - Math.max(z, y))}%;background:var(--bad)">${lab(x + y - Math.max(z, y), "Exposed", "Exp.")}</div>` : ""}`;
+  $("#lane2").innerHTML = `<div class="seg" style="left:0;width:${pct(z)}%;background:#163628;color:var(--mute)">Safe for now</div><div class="qline" style="left:calc(${pct(z)}% - 1px)"></div>`;
+  $("#axis").innerHTML = [0, 10, 20, 30, 40].map((d) => `<span>${NOW + d}</span>`).join("");
+  const r = $("#risk"), t = $("#riskt");
+  if (gap > 0) {
+    r.className = "risk bad"; r.textContent = `Exposed for ${yrs(gap)}`;
+    t.textContent = `Data you encrypt today with classical keys could be read from ${NOW + z} while it still needs to be secret until ${NOW + x + y}. Start using post-quantum encryption now.`;
+  } else {
+    r.className = "risk good"; r.textContent = gap === 0 ? "Right on the edge" : `Safe by ${yrs(-gap)}`;
+    t.textContent = gap === 0
+      ? `Your data stops needing protection in the same year quantum computers arrive. Any delay in upgrading tips you into exposure.`
+      : `On these numbers you finish upgrading before quantum computers arrive, with ${yrs(-gap)} to spare. Shrink the estimate to see how fast that margin goes.`;
+  }
+}
+for (const id of ["mx", "my", "mz"]) $("#" + id).addEventListener("input", mosca);
+mosca();
+
+demo().catch((e) => say($("#encstat"), "err", e.message));
+}
+</script>
+</body>
+</html>
