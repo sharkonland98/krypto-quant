@@ -2,13 +2,14 @@
   "name": "krypto-quant",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Krypto Quant: post-quantum defense tools (vault, wallet exposure check, TLS scanner)",
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "build": "esbuild src/kq.js --bundle --minify --format=iife --global-name=KQ --target=es2022 --outfile=site/kq.js",
+    "build": "esbuild src/kq.js --bundle --minify --format=iife --global-name=KQ --target=es2022 \"--banner:js=/*! Krypto Quant (MIT). Bundles noble-post-quantum, noble-curves, noble-hashes and scure-base by Paul Miller (MIT): see /third-party-licenses.txt */\" --outfile=site/kq.js && node tools/licenses.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "start": "node server.mjs"
   },

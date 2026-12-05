@@ -2,7 +2,7 @@
 
 ![Krypto Quant: post-quantum defense tools](site/og.png)
 
-**Use it: https://krypto-quant.onrender.com** · free, nothing to install, no account.
+**Use it: https://krypto-quant.onrender.com** · free, open source (MIT), nothing to install, no account.
 
 A large enough quantum computer could break the public-key cryptography that protects today's
 internet traffic and crypto wallets, and encrypted data recorded now could be decrypted then.
@@ -65,6 +65,7 @@ npm start       # http://localhost:8787
 | `site/privacy.html` | Privacy policy, served at `/privacy` |
 | `server.mjs` | Static server and the `/api/scan` scanner, with SSRF guard, rate limit and cache |
 | `test/` | Node tests |
+| `tools/licenses.mjs` | Writes `site/third-party-licenses.txt` during the build |
 
 ## Deploying
 
@@ -88,3 +89,10 @@ The live wallet lookup calls public APIs from the visitor's browser: mempool.spa
 PublicNode for the EVM chains and Solana. For heavy traffic, use your own RPC endpoints: update
 `liveCheck()` and `EVM_CHAINS` in `src/kq.js`, and `LIVE_HOSTS` in `server.mjs` (a test checks the
 two lists match).
+
+## License
+
+[MIT](LICENSE). The bundled cryptography libraries (noble-post-quantum, noble-curves,
+noble-hashes and scure-base by Paul Miller) are MIT-licensed too. `npm run build` collects their
+licenses into `site/third-party-licenses.txt`, served at
+[/third-party-licenses.txt](https://krypto-quant.onrender.com/third-party-licenses.txt).
