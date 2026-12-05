@@ -16,7 +16,8 @@ const PORT = Number(process.env.PORT) || 8787;
 // Set TRUST_PROXY=1 when running behind a hosting proxy (Railway, Fly...) so rate limits
 // see each visitor's IP instead of the proxy's, and HSTS is sent. Render is detected
 // automatically: it sets RENDER=true in every service.
-const TRUST_PROXY = process.env.TRUST_PROXY === "1" || process.env.RENDER === "true";
+const ON_RENDER = process.env.RENDER === "true";
+const TRUST_PROXY = process.env.TRUST_PROXY === "1" || ON_RENDER;
 const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), "site");
 const PQ_GROUPS = "X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024";
 // Only standard TLS web ports, so the scanner can't be used as a port scanner.
@@ -138,13 +139,22 @@ setInterval(() => {
 let inFlight = 0;
 const MAX_IN_FLIGHT = 8;
 
-function clientIp(req) {
-  if (TRUST_PROXY) {
-    const xff = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
-    if (xff) return xff;
+// Which address a request is rate-limited by. Visitors can send their own X-Forwarded-For,
+// and proxies add to it rather than replace it, so only the rightmost entry (added by our
+// own proxy) is trustworthy. On Render, Cloudflare sits in front and sets True-Client-IP,
+// replacing any value the visitor sent.
+function clientIpInfo(req) {
+  if (ON_RENDER) {
+    const t = String(req.headers["true-client-ip"] || "").trim();
+    if (t) return { ip: t, source: "true-client-ip" };
   }
-  return req.socket.remoteAddress;
+  if (TRUST_PROXY) {
+    const parts = String(req.headers["x-forwarded-for"] || "").split(",").map((s) => s.trim()).filter(Boolean);
+    if (parts.length) return { ip: parts[parts.length - 1], source: "x-forwarded-for" };
+  }
+  return { ip: req.socket.remoteAddress, source: "socket" };
 }
+const clientIp = (req) => clientIpInfo(req).ip;
 
 // ---------- static files ----------
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -168,7 +178,8 @@ async function handle(req, res) {
     res.end(JSON.stringify(body));
   };
 
-  if (url.pathname === "/healthz") return json(200, { ok: true });
+  // ipSource says which header rate limits use for this request (never the address itself).
+  if (url.pathname === "/healthz") return json(200, { ok: true, ipSource: clientIpInfo(req).source });
 
   if (url.pathname === "/api/scan") {
     if (!allowed(clientIp(req))) return json(429, { error: "Too many scans. Try again in a minute." });
