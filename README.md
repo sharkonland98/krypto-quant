@@ -36,12 +36,16 @@ npm start       # http://localhost:8787
 The vault, wallet check and calculator are static: `site/` works on any static host.
 The **site scanner needs `server.mjs` running** on a Node 24+ host.
 
-**Render (set up):** push this folder to a GitHub repo, then in Render choose
-*New > Blueprint* and pick the repo. `render.yaml` sets the build (`npm ci`, build, tests),
-start command, health check (`/healthz`), Node 24 and `TRUST_PROXY=1`.
+**Render (live at https://krypto-quant.onrender.com):** a Node web service on the `main`
+branch, auto-deploying on every push. Build command `npm ci && npm run build && npm test`,
+start command `npm start`. Node 24 comes from `.node-version`. The server detects Render by
+itself (`RENDER=true`) and rate-limits by Cloudflare's `True-Client-IP` header, which
+visitors can't forge. `/healthz` reports which source it used. `render.yaml` holds the same
+settings for a Blueprint deploy.
 
 Other hosts (Railway, Fly.io, a VPS) work the same way: run `npm ci && npm run build`, then
-`npm start` with `PORT` set, and `TRUST_PROXY=1` if it sits behind the host's proxy.
+`npm start` with `PORT` set, and `TRUST_PROXY=1` if it sits behind exactly one proxy that
+appends to `X-Forwarded-For` (the rightmost entry is used).
 
 Server protections: refuses private and reserved addresses (SSRF guard), only scans ports
 443 and 8443, 10 scans per visitor per minute and 120 in total, at most 8 at once, and
