@@ -13,9 +13,10 @@ import { X509Certificate } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const PORT = Number(process.env.PORT) || 8787;
-// Set TRUST_PROXY=1 when running behind a hosting proxy (Render, Railway, Fly...) so rate limits
-// see each visitor's IP instead of the proxy's, and HSTS is sent.
-const TRUST_PROXY = process.env.TRUST_PROXY === "1";
+// Set TRUST_PROXY=1 when running behind a hosting proxy (Railway, Fly...) so rate limits
+// see each visitor's IP instead of the proxy's, and HSTS is sent. Render is detected
+// automatically: it sets RENDER=true in every service.
+const TRUST_PROXY = process.env.TRUST_PROXY === "1" || process.env.RENDER === "true";
 const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), "site");
 const PQ_GROUPS = "X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024";
 // Only standard TLS web ports, so the scanner can't be used as a port scanner.
