@@ -141,6 +141,16 @@ test("vault bytes match the published spec", async () => {
   assert.ok(ml_dsa65.verify(s.slice(14), enc(msg), dsa.publicKey));
 });
 
+test("security.txt has the fields RFC 9116 requires", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const txt = await readFile(new URL("../site/.well-known/security.txt", import.meta.url), "utf8");
+  assert.match(txt, /^Contact: mailto:\S+@\S+$/m);
+  const exp = txt.match(/^Expires: (\S+)$/m);
+  assert.ok(exp && !isNaN(Date.parse(exp[1])), "Expires must be an ISO date");
+  // Don't fail the build when it lapses; just say so in the build log.
+  if (Date.parse(exp[1]) - Date.now() < 30 * 864e5) console.warn("security.txt expires soon: update its Expires line");
+});
+
 test("sizes", () => {
   console.log(KQ.sizes);
   assert.ok(KQ.sizes.kemPK > 1000 && KQ.sizes.dsaSig > 3000);
